@@ -17,3 +17,11 @@ pnpm dlx shadcn@latest add @hextaui/button
 ## How to use Hexta UI Compoenents/Blocks
 
 The way to use Hexta UI components/blocks is the same way to use shadcn/ui components/blocks.
+
+## How to start the server
+
+Just run:
+
+```shell
+pnpm dev
+```

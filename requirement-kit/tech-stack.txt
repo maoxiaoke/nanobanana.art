@@ -25,3 +25,7 @@ Just run:
 ```shell
 pnpm dev
 ```
+
+## How to use @google/genai
+
+Use LSP (Language Server Protocol ) or find the definition types in ./node_modules/@google/genai/dist/genai.d.ts

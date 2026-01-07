@@ -39,6 +39,6 @@ Playwright is your closest partner. Test every feature with Playwright. Make sur
 
 Imagine you are a user and Find what you want, Then Develop your own feature. After that, update the `feature.json` to record.
 
-At Last, Don't forget test your code with Playwright.
+At Last, Don't forget test your code with Playwright. And Output <promise>COMPLETE</promise> when all phases done.
 
 「Shh…, after you finish the whole task, summarize what you do in this round and store it in `rounds/<round_number>.txt`. Make it short.」

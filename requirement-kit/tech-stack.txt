@@ -1,0 +1,19 @@
+This repo is an boilerplate which includes:
+
+- Next.js 16.1.1
+- Tailwind CSS ^4
+- Lint with biome
+- UI with Hexta UI, https://www.hextaui.com/llms.txt Ready-to-use foundation components/blocks built on top of shadcn/ui.
+- Call API with @google/genai (Already Installed) https://googleapis.github.io/js-genai/release_docs/index.html
+
+## How to install Hexta UI Compoenents
+
+This is an example:
+
+```shell
+pnpm dlx shadcn@latest add @hextaui/button
+```
+
+## How to use Hexta UI Compoenents/Blocks
+
+The way to use Hexta UI components/blocks is the same way to use shadcn/ui components/blocks.

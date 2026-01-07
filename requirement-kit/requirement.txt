@@ -1,0 +1,42 @@
+# Goal
+
+创建一个支持 Nano Banana Pro (model: gemini-3-pro-image-preview) 生成图片的网站。能力要求：
+
+- 支持文生图和图片编辑
+- 支持所有参数可通过页面配置
+- 支持生成图片下载
+- 支持图片对话修改
+
+Imagine you are a user, 从用户的视角构建一个交互合理、具有美感的页面。
+
+## About this repo
+
+[](./tech-stack.txt)
+
+## 风格
+
+请遵循 HextaUI 的 Retro Blue, all css variables listed in:
+
+[HextaUI Retro Blue CSS variable](../app/globals.css)
+
+## Components/blocks
+
+Pls use HeextaUI's components and blocks, unless those components are not suitable for your need.
+
+## API
+
+Hide the API key behind the next.js server, Never expose it to the client. The API key is: AIzaSyB3M8fCqk_Hu96rsHHjnLZ56FG_4-Vtd1U
+
+Follow the examples of Google official API documentation.
+
+[api-or-example](./api-or-example.md)
+
+## Run Playwright at hands
+
+Playwright is your closest partner. Test every feature with Playwright. Make sure your code is well tested.
+
+## Develop your own feature
+
+Imagine you are a user and Find what you want, Then Develop your own feature. After that, update the `feature.json` to record.
+
+At Last, Don't forget test your code with Playwright.

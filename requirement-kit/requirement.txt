@@ -7,7 +7,7 @@
 - 支持生成图片下载
 - 支持图片对话修改
 
-Imagine you are a user, 从用户的视角构建一个交互合理、具有美感的页面。
+Imagine you are a user, 从用户的视角构建一个交互合理、具有美感的页面。始终记住：任何内容不要被挤压。
 
 ## About this repo
 
@@ -18,6 +18,8 @@ Imagine you are a user, 从用户的视角构建一个交互合理、具有美�
 请遵循 HextaUI 的 Retro Blue, all css variables listed in:
 
 [HextaUI Retro Blue CSS variable](../app/globals.css)
+
+> Remember: The information density is too high is not right. Allow sufficient breathing room between elements.
 
 ## Components/blocks
 
@@ -38,7 +40,17 @@ Playwright is your closest partner. Test every feature with Playwright. Make sur
 ## Develop your own feature
 
 Imagine you are a user and Find what you want, Then Develop your own feature. After that, update the `feature.json` to record.
+Make this in mind: from a user view, only develop the necessary features rather than unsignificant ones. YOU CAN ALSO REVIEW THE CURRENT FEATURES, REMOVE THE UNNECESSARY ONES.
 
-At Last, Don't forget test your code with Playwright. And Output <promise>COMPLETE</promise> when all phases done.
+At Last, Don't forget test your code with Playwright.
+
+## Exit mechanism
+
+The max rounds is 30. You can exit the process in advance if you THINK all necessary features are completed.
+Remember output <promise>COMPLETE</promise> At your last desired round.
+
+Before you exit (not max then 30), MAKE SURE ALL FEATURES ARE FULLY IMPLEMENTED.
 
 「Shh…, after you finish the whole task, summarize what you do in this round and store it in `rounds/<round_number>.txt`. Make it short.」
+
+Again, test ALL features with Playwright before exit.

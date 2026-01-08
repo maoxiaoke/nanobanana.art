@@ -1,1 +1,102 @@
-[]
+[
+  {
+    "name": "Text-to-Image Generation",
+    "description": "Generate images from text prompts using Nano Banana Pro AI (gemini-3-pro-image-preview)",
+    "status": "completed"
+  },
+  {
+    "name": "Conversation-based Image Editing",
+    "description": "Continue conversations to refine and edit generated images",
+    "status": "completed"
+  },
+  {
+    "name": "Image Upload for Editing",
+    "description": "Upload images to edit them with text prompts",
+    "status": "completed"
+  },
+  {
+    "name": "Generation Settings Panel",
+    "description": "Configure aspect ratio, resolution (1K/2K/4K), and negative prompts for image generation",
+    "status": "completed"
+  },
+  {
+    "name": "Resolution Control",
+    "description": "Choose image output resolution: 1K (Standard), 2K (High), or 4K (Ultra)",
+    "status": "completed"
+  },
+  {
+    "name": "Image Download",
+    "description": "Download generated images with hover-reveal download button",
+    "status": "completed"
+  },
+  {
+    "name": "Clear Conversation",
+    "description": "Clear all messages and start fresh",
+    "status": "completed"
+  },
+  {
+    "name": "Suggested Prompts",
+    "description": "Quick-start with suggested prompt examples",
+    "status": "completed"
+  },
+  {
+    "name": "Dark Mode",
+    "description": "Toggle between light and dark themes with system preference detection",
+    "status": "completed"
+  },
+  {
+    "name": "Fullscreen Image Preview",
+    "description": "Click on images to view them in a fullscreen dialog with copy/download options",
+    "status": "completed"
+  },
+  {
+    "name": "Copy to Clipboard",
+    "description": "Copy generated images directly to clipboard for quick sharing",
+    "status": "completed"
+  },
+  {
+    "name": "Regenerate Image",
+    "description": "Regenerate images with the same prompt to get different variations",
+    "status": "completed"
+  },
+  {
+    "name": "Prompt History",
+    "description": "View and reuse previous prompts from a dropdown menu (stores last 20 prompts)",
+    "status": "completed"
+  },
+  {
+    "name": "Drag and Drop Upload",
+    "description": "Drag and drop images anywhere on the page to upload them for editing",
+    "status": "completed"
+  },
+  {
+    "name": "Keyboard Shortcuts",
+    "description": "Quick actions: ⌘K (Settings), ⌘D (Dark mode), ⌘U (Upload), Escape (Close dialogs)",
+    "status": "completed"
+  },
+  {
+    "name": "Local Storage Persistence",
+    "description": "Saves conversation, settings, dark mode, and prompt history - data persists across page refreshes",
+    "status": "completed"
+  },
+  {
+    "name": "Error Handling with Retry",
+    "description": "Shows error messages inline with a Retry button to easily retry failed generations",
+    "status": "completed"
+  },
+  {
+    "name": "Prompt Character Counter",
+    "description": "Shows character count in the prompt input area as you type",
+    "status": "completed"
+  },
+  {
+    "name": "Mobile Responsive Design",
+    "description": "Optimized layout for mobile devices with responsive breakpoints, touch-friendly UI, and adaptive spacing",
+    "status": "completed"
+  },
+  {
+    "name": "Image Metadata Display",
+    "description": "Shows aspect ratio and resolution settings used for each generated image below the image",
+    "status": "completed"
+  }
+]

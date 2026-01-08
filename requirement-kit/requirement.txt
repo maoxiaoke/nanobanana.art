@@ -1,17 +1,20 @@
 # Goal
 
-创建一个支持 Nano Banana Pro (model: gemini-3-pro-image-preview) 生成图片的网站。能力要求：
+创建一个支持 Nano Banana Pro (aka **gemini-3-pro-image-preview** model) 生成图片的网站。能力要求：
 
 - 支持文生图和图片编辑
 - 支持所有参数可通过页面配置
 - 支持生成图片下载
 - 支持图片对话修改
+- Develop your own features for me
 
 Imagine you are a user, 从用户的视角构建一个交互合理、具有美感的页面。始终记住：任何内容不要被挤压。
 
+Your primary responsibility is to propose sound new requirements, implement them, and then test them.
+
 ## About this repo
 
-[](./tech-stack.txt)
+[techonology stack](./tech-stack.txt)
 
 ## 风格
 
@@ -27,17 +30,18 @@ Pls use HeextaUI's components and blocks, unless those components are not suitab
 
 ## API
 
-Hide the API key behind the next.js server, Never expose it to the client. The API key is: AIzaSyB3M8fCqk_Hu96rsHHjnLZ56FG_4-Vtd1U
+Hide the API key behind the next.js server, Never expose it to the client. The API key is process.env.GOOGLE_API_KEY.
 
 Follow the examples of Google official API documentation.
 
-[api-or-example](./api-or-example.md)
+[image-generation](./api-or-examples/image-generation.txt)
+[image-understanding](./api-or-examples/image-understanding.txt)
 
 ## Run Playwright at hands
 
 Playwright is your closest partner. Test every feature with Playwright. Make sure your code is well tested.
 
-## Develop your own feature
+## Develop your own features
 
 Imagine you are a user and Find what you want, Then Develop your own feature. After that, update the `feature.json` to record.
 Make this in mind: from a user view, only develop the necessary features rather than unsignificant ones. YOU CAN ALSO REVIEW THE CURRENT FEATURES, REMOVE THE UNNECESSARY ONES.
@@ -47,7 +51,7 @@ At Last, Don't forget test your code with Playwright.
 ## Exit mechanism
 
 The max rounds is 30. You can exit the process in advance if you THINK all necessary features are completed.
-Remember output <promise>COMPLETE</promise> At your last desired round.
+Not output <promise>COMPLETE</promise> unless YOU REALLY THINK YOU HAVE DEVELOPED ALL NECESSARY FEATURES. Leave Space to Next round, Don't rush to make the decision.
 
 Before you exit (not max then 30), MAKE SURE ALL FEATURES ARE FULLY IMPLEMENTED.
 

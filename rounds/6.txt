@@ -1,0 +1,29 @@
+Round 6 Summary
+===============
+
+1. New Feature - Resolution Control:
+   - Added resolution setting to Generation Settings panel
+   - Options: 1K (Standard), 2K (High), 4K (Ultra)
+   - UI selector integrated into settings panel
+
+2. API Enhancement:
+   - Updated API to use proper imageConfig parameter
+   - imageConfig now includes aspectRatio and imageSize
+   - Resolution passed from frontend to API correctly
+
+3. Code Changes:
+   - Added resolution to GenerationConfig interface in page.tsx
+   - Added resolution state with default "1K"
+   - Added resolution Select component in settings panel
+   - Updated API route to use imageConfig: { aspectRatio, imageSize }
+   - Both handleSubmit and regenerate functions send resolution
+
+4. Tested Features:
+   - Resolution selector (1K, 2K, 4K options visible)
+   - Image generation with 2K resolution
+   - Regenerate functionality
+   - Dark mode toggle
+   - Fullscreen preview dialog
+
+Total features: 12 (added Resolution Control)
+All features working with gemini-3-pro-image-preview model.

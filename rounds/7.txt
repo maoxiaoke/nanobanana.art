@@ -1,0 +1,26 @@
+Round 7 Summary
+===============
+
+1. New Feature - Prompt History:
+   - Added History button (clock icon) in input area
+   - Dropdown shows recent prompts (up to 20)
+   - Click on any history item to reuse the prompt
+   - Most recent prompts appear at the top
+   - Duplicate prompts are not added
+
+2. Code Changes:
+   - Added History icon import from lucide-react
+   - Added promptHistory and showHistory state
+   - History saves prompts on submit (deduped, max 20)
+   - Added dropdown UI with hover styling
+   - Clicking history item fills textarea and closes dropdown
+
+3. Tested Features:
+   - Generate image with suggested prompt
+   - Prompt saved to history
+   - Generate second image
+   - Both prompts visible in history dropdown
+   - Click history item to reuse prompt
+
+Total features: 13 (added Prompt History)
+All features working correctly.

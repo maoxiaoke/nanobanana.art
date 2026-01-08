@@ -1,0 +1,31 @@
+Round 2 Summary
+===============
+
+Added three new user-requested features:
+
+1. Dark Mode Toggle
+   - Added moon/sun icon button in header
+   - Detects system preference on initial load
+   - Toggles dark class on document root
+   - Works seamlessly with HextaUI Retro Blue theme
+
+2. Fullscreen Image Preview
+   - Click any generated image to open fullscreen dialog
+   - Shows larger view of the image
+   - Includes Copy and Download buttons in dialog
+   - Uses HextaUI Dialog component
+
+3. Copy to Clipboard
+   - Added copy button on hover over generated images
+   - Also available in fullscreen preview dialog
+   - Copies image directly to clipboard as blob
+   - Shows success/error toast notifications
+
+Playwright Tests Verified:
+- Dark mode toggle works (light <-> dark)
+- Image generation works in dark mode
+- Fullscreen preview dialog opens correctly
+- Copy and Download buttons visible in preview
+- Dialog closes properly
+
+All 10 features now complete.

@@ -1,0 +1,23 @@
+Round 8 Summary
+===============
+
+1. New Feature - Drag and Drop Upload:
+   - Users can drag images anywhere on the page
+   - Visual overlay appears during drag with "Drop images here" message
+   - Supports multiple image files at once
+   - Only accepts image files (validates MIME type)
+
+2. Code Changes:
+   - Added isDragging state and dragCounterRef
+   - Added drag event handlers: handleDragEnter, handleDragLeave, handleDragOver, handleDrop
+   - Added drag overlay with blur backdrop and dashed border
+   - Main container wrapped with drag event listeners
+
+3. Tested Features:
+   - Drag overlay appears on dragenter
+   - Overlay hides on dragleave
+   - Image generation still works
+   - Prompt history button visible after generation
+
+Total features: 14 (added Drag and Drop Upload)
+All features working correctly.

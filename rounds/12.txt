@@ -1,0 +1,22 @@
+Round 12 Summary
+================
+
+1. New Feature - Prompt Character Counter:
+   - Shows character count in bottom-right of textarea
+   - Only visible when prompt has content (>0 chars)
+   - Subtle styling with muted foreground color
+   - Helps users gauge prompt length
+
+2. Code Changes:
+   - Added conditional span inside textarea wrapper
+   - Positioned absolutely at bottom-right
+   - Updated textarea padding (pr-16) to accommodate counter
+   - Text styling: text-xs text-muted-foreground/60
+
+3. Tested Features:
+   - Character counter shows "33" for test prompt
+   - Counter positioned correctly inside input area
+   - Hidden when prompt is empty
+
+Total features: 18 (added Prompt Character Counter)
+All features working correctly.

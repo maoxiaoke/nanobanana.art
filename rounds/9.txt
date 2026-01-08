@@ -1,0 +1,27 @@
+Round 9 Summary
+===============
+
+1. New Feature - Keyboard Shortcuts:
+   - ⌘K (Ctrl+K): Toggle settings panel
+   - ⌘D (Ctrl+D): Toggle dark mode
+   - ⌘U (Ctrl+U): Open file upload dialog
+   - Escape: Close preview dialog or history dropdown
+
+2. UI Enhancement:
+   - Added shortcuts hint in empty state below suggested prompts
+   - Subtle styling with kbd elements for shortcut keys
+
+3. Code Changes:
+   - Added useEffect for global keyboard event listener
+   - Handles metaKey (Mac) and ctrlKey (Windows/Linux)
+   - Prevents default browser behavior for shortcuts
+   - Cleanup on unmount
+
+4. Tested Features:
+   - ⌘K toggles settings panel (open/close)
+   - ⌘D toggles dark mode
+   - Image generation works in dark mode
+   - All existing features still functional
+
+Total features: 15 (added Keyboard Shortcuts)
+All features working correctly.

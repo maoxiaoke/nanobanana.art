@@ -20,6 +20,10 @@ const playfairDisplay = Playfair_Display({
 export const metadata: Metadata = {
   title: "Nano Banana Pro - AI Image Generation",
   description: "Generate and edit images with Nano Banana Pro AI",
+  icons: {
+    icon: "/icon.svg",
+    apple: "/icon.svg",
+  },
 };
 
 export default function RootLayout({

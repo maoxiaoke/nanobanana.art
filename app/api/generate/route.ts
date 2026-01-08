@@ -26,7 +26,10 @@ export async function POST(request: NextRequest) {
     const { prompt, images, config } = body;
 
     if (!prompt) {
-      return NextResponse.json({ error: "Prompt is required" }, { status: 400 });
+      return NextResponse.json(
+        { error: "Prompt is required" },
+        { status: 400 },
+      );
     }
 
     // Build the contents array for the request
@@ -95,7 +98,7 @@ export async function POST(request: NextRequest) {
     console.error("Generation error:", error);
     return NextResponse.json(
       { error: error instanceof Error ? error.message : "Generation failed" },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

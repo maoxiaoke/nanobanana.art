@@ -1,0 +1,19 @@
+<svg width="512" height="512" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bananaGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#5B5BD6"/>
+      <stop offset="50%" style="stop-color:#7C6DD8"/>
+      <stop offset="100%" style="stop-color:#A855F7"/>
+    </linearGradient>
+  </defs>
+  <!-- Banana/Crescent shape -->
+  <path d="M380 80
+           C 420 120, 450 200, 440 300
+           C 430 400, 350 480, 240 480
+           C 180 480, 120 440, 90 380
+           C 140 420, 200 440, 260 420
+           C 340 390, 380 300, 370 200
+           C 365 150, 340 100, 300 70
+           C 330 65, 360 68, 380 80 Z"
+        fill="url(#bananaGradient)"/>
+</svg>

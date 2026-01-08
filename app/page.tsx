@@ -21,7 +21,6 @@ import {
 } from "@/components/ui/dialog";
 import { Toaster, toast } from "sonner";
 import {
-  ImageIcon,
   Download,
   Settings2,
   Send,
@@ -545,8 +544,8 @@ export default function Home() {
       <header className="sticky top-0 z-50 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
         <div className="container mx-auto flex h-16 items-center justify-between px-6">
           <div className="flex items-center gap-3">
-            <div className="flex size-10 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-              <ImageIcon className="size-5" />
+            <div className="flex size-10 items-center justify-center rounded-lg overflow-hidden">
+              <img src="/icon.svg" alt="Nano Banana Pro" className="size-10" />
             </div>
             <div>
               <h1 className="font-semibold text-lg">Nano Banana Pro</h1>
@@ -670,8 +669,8 @@ export default function Home() {
           >
             {messages.length === 0 ? (
               <div className="flex flex-col items-center justify-center h-full min-h-[300px] sm:min-h-[400px] text-center px-4">
-                <div className="flex size-20 items-center justify-center rounded-2xl bg-muted mb-6">
-                  <ImageIcon className="size-10 text-muted-foreground" />
+                <div className="flex size-20 items-center justify-center rounded-2xl bg-primary/10 mb-6 overflow-hidden">
+                  <img src="/icon.svg" alt="Nano Banana Pro" className="size-14" />
                 </div>
                 <h2 className="font-semibold text-xl mb-2">
                   Start Creating with Nano Banana

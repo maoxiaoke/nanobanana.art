@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono, Playfair_Display } from "next/font/google";
+import { Agentation } from "agentation";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -18,8 +19,8 @@ const playfairDisplay = Playfair_Display({
 });
 
 export const metadata: Metadata = {
-  title: "Nano Banana Pro - AI Image Generation",
-  description: "Generate and edit images with Nano Banana Pro AI",
+  title: "Lumina - AI Image Generation",
+  description: "Generate and edit images with Lumina AI",
   icons: {
     icon: "/icon.svg",
     apple: "/icon.svg",
@@ -37,6 +38,7 @@ export default function RootLayout({
         className={`${geistSans.variable} ${geistMono.variable} ${playfairDisplay.variable} antialiased`}
       >
         {children}
+        {process.env.NODE_ENV === "development" && <Agentation />}
       </body>
     </html>
   );

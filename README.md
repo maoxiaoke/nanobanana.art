@@ -1,4 +1,4 @@
-# Nano Banana Pro
+# Lumina
 
 AI-powered image generation and editing application built with Next.js and Google's Gemini API.
 

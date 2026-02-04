@@ -1,9 +1,11 @@
 "use client";
 
-import { useState, useRef, useCallback, useEffect } from "react";
+import { useState, useRef, useEffect } from "react";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
+import { AIMessage } from "@/components/ai/message";
 import {
   Select,
   SelectContent,
@@ -34,6 +36,7 @@ import {
   RefreshCw,
   History,
   AlertCircle,
+  Link,
 } from "lucide-react";
 
 interface Message {
@@ -43,6 +46,7 @@ interface Message {
   images?: Array<{
     data: string;
     mimeType: string;
+    r2Url?: string;
   }>;
   metadata?: {
     aspectRatio: string;
@@ -60,12 +64,13 @@ export default function Home() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [prompt, setPrompt] = useState("");
   const [isLoading, setIsLoading] = useState(false);
-  const [showSettings, setShowSettings] = useState(false);
+  const [showSettings, setShowSettings] = useState(true);
   const [isDarkMode, setIsDarkMode] = useState(false);
   const [lastPrompt, setLastPrompt] = useState<string>("");
   const [previewImage, setPreviewImage] = useState<{
     data: string;
     mimeType: string;
+    r2Url?: string;
   } | null>(null);
   const [config, setConfig] = useState<GenerationConfig>({
     aspectRatio: "1:1",
@@ -81,13 +86,56 @@ export default function Home() {
   const [lastError, setLastError] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const messagesEndRef = useRef<HTMLDivElement>(null);
   const dragCounterRef = useRef(0);
+  const prefersReducedMotion = useReducedMotion();
+
+  // Animation variants
+  const settingsPanelVariants = {
+    hidden: {
+      opacity: 0,
+      x: -300,
+      transition: {
+        type: "spring" as const,
+        stiffness: 400,
+        damping: 30
+      }
+    },
+    visible: {
+      opacity: 1,
+      x: 0,
+      transition: {
+        type: "spring" as const,
+        stiffness: 400,
+        damping: 30
+      }
+    }
+  };
+
+  const buttonTapAnimation = {
+    scale: prefersReducedMotion ? 1 : 0.95,
+    transition: { duration: 0.1 }
+  };
+
+  const buttonHoverAnimation = {
+    scale: prefersReducedMotion ? 1 : 1.02,
+    transition: {
+      type: "spring" as const,
+      stiffness: 400,
+      damping: 10
+    }
+  };
+
+  // Auto-scroll to bottom when messages change
+  useEffect(() => {
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [messages, isLoading]);
 
   // Load saved data from localStorage on mount
   useEffect(() => {
     try {
       // Load dark mode preference
-      const savedDarkMode = localStorage.getItem("nano-banana-dark-mode");
+      const savedDarkMode = localStorage.getItem("lumina-dark-mode");
       if (savedDarkMode !== null) {
         const isDark = savedDarkMode === "true";
         setIsDarkMode(isDark);
@@ -104,19 +152,19 @@ export default function Home() {
       }
 
       // Load saved config
-      const savedConfig = localStorage.getItem("nano-banana-config");
+      const savedConfig = localStorage.getItem("lumina-config");
       if (savedConfig) {
         setConfig(JSON.parse(savedConfig));
       }
 
       // Load saved prompt history
-      const savedHistory = localStorage.getItem("nano-banana-history");
+      const savedHistory = localStorage.getItem("lumina-history");
       if (savedHistory) {
         setPromptHistory(JSON.parse(savedHistory));
       }
 
       // Load saved messages (conversation)
-      const savedMessages = localStorage.getItem("nano-banana-messages");
+      const savedMessages = localStorage.getItem("lumina-messages");
       if (savedMessages) {
         const parsed = JSON.parse(savedMessages);
         setMessages(parsed);
@@ -133,22 +181,41 @@ export default function Home() {
 
   // Save dark mode preference
   useEffect(() => {
-    localStorage.setItem("nano-banana-dark-mode", String(isDarkMode));
+    localStorage.setItem("lumina-dark-mode", String(isDarkMode));
   }, [isDarkMode]);
 
   // Save config when it changes
   useEffect(() => {
-    localStorage.setItem("nano-banana-config", JSON.stringify(config));
+    localStorage.setItem("lumina-config", JSON.stringify(config));
   }, [config]);
 
   // Save prompt history when it changes
   useEffect(() => {
-    localStorage.setItem("nano-banana-history", JSON.stringify(promptHistory));
+    localStorage.setItem("lumina-history", JSON.stringify(promptHistory));
   }, [promptHistory]);
 
-  // Save messages when they change
+  // Save messages when they change (without image data to avoid quota issues)
   useEffect(() => {
-    localStorage.setItem("nano-banana-messages", JSON.stringify(messages));
+    // Strip image data to avoid localStorage quota exceeded errors
+    // Images are large base64 strings that can easily exceed the ~5-10MB limit
+    // But keep r2Url so we can display images after refresh
+    const messagesWithoutImages = messages.map((msg) => ({
+      ...msg,
+      images: msg.images?.map((img) => ({
+        mimeType: img.mimeType,
+        data: "", // Don't persist image data
+        r2Url: img.r2Url, // Keep the R2 URL for display after refresh
+      })),
+    }));
+    try {
+      localStorage.setItem(
+        "lumina-messages",
+        JSON.stringify(messagesWithoutImages)
+      );
+    } catch (error) {
+      // If still fails (e.g., too many messages), clear old messages
+      console.warn("Failed to save messages to localStorage:", error);
+    }
   }, [messages]);
 
   // Global keyboard shortcuts
@@ -203,14 +270,6 @@ export default function Home() {
       return newValue;
     });
   };
-
-  const scrollToBottom = useCallback(() => {
-    setTimeout(() => {
-      if (scrollRef.current) {
-        scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
-      }
-    }, 100);
-  }, []);
 
   const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
@@ -299,7 +358,6 @@ export default function Home() {
     setPrompt("");
     setUploadedImages([]);
     setIsLoading(true);
-    scrollToBottom();
 
     try {
       // Collect all previous images from conversation for context
@@ -351,7 +409,6 @@ export default function Home() {
 
       setMessages((prev) => [...prev, assistantMessage]);
       setLastError(null);
-      scrollToBottom();
     } catch (error) {
       const errorMessage = error instanceof Error ? error.message : "Failed to generate image";
       setLastError(errorMessage);
@@ -379,7 +436,7 @@ export default function Home() {
     const extension = mimeType.split("/")[1] || "png";
     const link = document.createElement("a");
     link.href = `data:${mimeType};base64,${imageData}`;
-    link.download = `nano-banana-${Date.now()}-${index}.${extension}`;
+    link.download = `lumina-${Date.now()}-${index}.${extension}`;
     link.click();
   };
 
@@ -393,6 +450,15 @@ export default function Home() {
       toast.success("Image copied to clipboard!");
     } catch {
       toast.error("Failed to copy image. Try downloading instead.");
+    }
+  };
+
+  const copyPublicUrl = async (url: string) => {
+    try {
+      await navigator.clipboard.writeText(url);
+      toast.success("Public URL copied to clipboard!");
+    } catch {
+      toast.error("Failed to copy URL.");
     }
   };
 
@@ -418,7 +484,6 @@ export default function Home() {
     // Remove the last assistant message
     setMessages((prev) => prev.slice(0, lastAssistantIndex));
     setIsLoading(true);
-    scrollToBottom();
 
     try {
       // Get the context from the message before the one we're regenerating
@@ -471,7 +536,6 @@ export default function Home() {
       };
 
       setMessages((prev) => [...prev, assistantMessage]);
-      scrollToBottom();
     } catch (error) {
       toast.error(
         error instanceof Error ? error.message : "Failed to regenerate image"
@@ -483,7 +547,7 @@ export default function Home() {
 
   return (
     <div
-      className="min-h-screen bg-background relative"
+      className="h-screen bg-background relative flex flex-col overflow-hidden"
       onDragEnter={handleDragEnter}
       onDragLeave={handleDragLeave}
       onDragOver={handleDragOver}
@@ -492,19 +556,38 @@ export default function Home() {
       <Toaster position="top-center" />
 
       {/* Drag Overlay */}
-      {isDragging && (
-        <div className="fixed inset-0 z-[100] bg-background/80 backdrop-blur-sm flex items-center justify-center pointer-events-none">
-          <div className="border-2 border-dashed border-primary rounded-2xl p-12 bg-background/90">
-            <div className="flex flex-col items-center gap-4 text-center">
-              <Upload className="size-16 text-primary" />
-              <div>
-                <p className="font-semibold text-lg">Drop images here</p>
-                <p className="text-muted-foreground text-sm">Release to upload your images</p>
+      <AnimatePresence>
+        {isDragging && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
+            className="fixed inset-0 z-[100] bg-background/80 backdrop-blur-sm flex items-center justify-center pointer-events-none"
+          >
+            <motion.div
+              initial={{ scale: 0.9, y: 20 }}
+              animate={{ scale: 1, y: 0 }}
+              exit={{ scale: 0.9, y: 20 }}
+              transition={{ type: "spring", stiffness: 400, damping: 25 }}
+              className="border-2 border-dashed border-primary rounded-2xl p-12 bg-background/90"
+            >
+              <div className="flex flex-col items-center gap-4 text-center">
+                <motion.div
+                  animate={{ y: [0, -10, 0] }}
+                  transition={{ duration: 1.5, repeat: Infinity, ease: "easeInOut" }}
+                >
+                  <Upload className="size-16 text-primary" />
+                </motion.div>
+                <div>
+                  <p className="font-semibold text-lg">Drop images here</p>
+                  <p className="text-muted-foreground text-sm">Release to upload your images</p>
+                </div>
               </div>
-            </div>
-          </div>
-        </div>
-      )}
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Fullscreen Image Preview Dialog */}
       <Dialog open={!!previewImage} onOpenChange={() => setPreviewImage(null)}>
@@ -513,27 +596,41 @@ export default function Home() {
           {previewImage && (
             <div className="flex flex-col items-center gap-4">
               <img
-                src={`data:${previewImage.mimeType};base64,${previewImage.data}`}
+                src={previewImage.data ? `data:${previewImage.mimeType};base64,${previewImage.data}` : previewImage.r2Url}
                 alt="Preview"
                 className="max-w-full max-h-[75vh] object-contain rounded-lg"
               />
               <div className="flex gap-2">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => copyImageToClipboard(previewImage.data, previewImage.mimeType)}
-                >
-                  <Copy className="size-4 mr-2" />
-                  Copy
-                </Button>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => downloadImage(previewImage.data, previewImage.mimeType, 0)}
-                >
-                  <Download className="size-4 mr-2" />
-                  Download
-                </Button>
+                {previewImage.data && (
+                  <>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => copyImageToClipboard(previewImage.data, previewImage.mimeType)}
+                    >
+                      <Copy className="size-4 mr-2" />
+                      Copy
+                    </Button>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => downloadImage(previewImage.data, previewImage.mimeType, 0)}
+                    >
+                      <Download className="size-4 mr-2" />
+                      Download
+                    </Button>
+                  </>
+                )}
+                {previewImage.r2Url && (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => copyPublicUrl(previewImage.r2Url!)}
+                  >
+                    <Link className="size-4 mr-2" />
+                    Copy Link
+                  </Button>
+                )}
               </div>
             </div>
           )}
@@ -541,14 +638,14 @@ export default function Home() {
       </Dialog>
 
       {/* Header */}
-      <header className="sticky top-0 z-50 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+      <header className="shrink-0 z-50 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
         <div className="container mx-auto flex h-16 items-center justify-between px-6">
           <div className="flex items-center gap-3">
             <div className="flex size-10 items-center justify-center rounded-lg overflow-hidden">
-              <img src="/icon.svg" alt="Nano Banana Pro" className="size-10" />
+              <img src="/icon.svg" alt="Lumina" className="size-10" />
             </div>
             <div>
-              <h1 className="font-semibold text-lg">Nano Banana Pro</h1>
+              <h1 className="font-semibold text-lg">Lumina</h1>
               <p className="text-muted-foreground text-xs">
                 AI Image Generation
               </p>
@@ -556,42 +653,83 @@ export default function Home() {
           </div>
 
           <div className="flex items-center gap-2">
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={toggleDarkMode}
-              title={isDarkMode ? "Switch to light mode" : "Switch to dark mode"}
-            >
-              {isDarkMode ? <Sun className="size-5" /> : <Moon className="size-5" />}
-            </Button>
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={() => setShowSettings(!showSettings)}
-              className={showSettings ? "bg-accent" : ""}
-            >
-              <Settings2 className="size-5" />
-            </Button>
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={clearConversation}
-              disabled={messages.length === 0}
-            >
-              <Trash2 className="size-5" />
-            </Button>
+            <motion.div whileHover={buttonHoverAnimation} whileTap={buttonTapAnimation} className="inline-block">
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={toggleDarkMode}
+                title={isDarkMode ? "Switch to light mode" : "Switch to dark mode"}
+              >
+                <AnimatePresence mode="wait">
+                  {isDarkMode ? (
+                    <motion.div
+                      key="sun"
+                      initial={{ rotate: -90, opacity: 0 }}
+                      animate={{ rotate: 0, opacity: 1 }}
+                      exit={{ rotate: 90, opacity: 0 }}
+                      transition={{ duration: 0.2 }}
+                    >
+                      <Sun className="size-5" />
+                    </motion.div>
+                  ) : (
+                    <motion.div
+                      key="moon"
+                      initial={{ rotate: 90, opacity: 0 }}
+                      animate={{ rotate: 0, opacity: 1 }}
+                      exit={{ rotate: -90, opacity: 0 }}
+                      transition={{ duration: 0.2 }}
+                    >
+                      <Moon className="size-5" />
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </Button>
+            </motion.div>
+            <motion.div whileHover={buttonHoverAnimation} whileTap={buttonTapAnimation} className="inline-block">
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => setShowSettings(!showSettings)}
+                className={showSettings ? "bg-accent" : ""}
+              >
+                <motion.div
+                  animate={{ rotate: showSettings ? 90 : 0 }}
+                  transition={{ type: "spring", stiffness: 200, damping: 15 }}
+                >
+                  <Settings2 className="size-5" />
+                </motion.div>
+              </Button>
+            </motion.div>
+            <motion.div whileHover={buttonHoverAnimation} whileTap={buttonTapAnimation} className="inline-block">
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={clearConversation}
+                disabled={messages.length === 0}
+              >
+                <Trash2 className="size-5" />
+              </Button>
+            </motion.div>
           </div>
         </div>
       </header>
 
-      <div className="container mx-auto flex flex-col lg:flex-row gap-4 sm:gap-6 p-4 sm:p-6">
+      <div className="container mx-auto flex flex-col lg:flex-row gap-4 sm:gap-6 p-4 sm:p-6 flex-1 overflow-hidden">
         {/* Settings Panel */}
-        {showSettings && (
-          <Card className="lg:w-80 shrink-0">
-            <CardHeader>
-              <CardTitle className="text-base">Generation Settings</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-6">
+        <AnimatePresence mode="wait">
+          {showSettings && (
+            <motion.div
+              initial="hidden"
+              animate="visible"
+              exit="hidden"
+              variants={settingsPanelVariants}
+              className="lg:w-80 shrink-0 h-full"
+            >
+              <Card className="h-full flex flex-col">
+                <CardHeader>
+                  <CardTitle className="text-base">Generation Settings</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-6 overflow-y-auto flex-1">
               {/* Aspect Ratio */}
               <div className="space-y-2">
                 <Label>Aspect Ratio</Label>
@@ -657,23 +795,33 @@ export default function Home() {
               </div>
             </CardContent>
           </Card>
-        )}
+        </motion.div>
+          )}
+        </AnimatePresence>
 
         {/* Main Chat Area */}
-        <div className="flex-1 flex flex-col min-h-[calc(100vh-8rem)] lg:min-h-[calc(100vh-8rem)]">
+        <div className="flex-1 flex flex-col overflow-hidden min-h-0">
           {/* Messages */}
           <ScrollArea
             ref={scrollRef}
-            className="flex-1 pr-4"
-            style={{ maxHeight: "calc(100vh - 14rem)" }}
+            className="flex-1 min-h-0 pr-4"
           >
             {messages.length === 0 ? (
-              <div className="flex flex-col items-center justify-center h-full min-h-[300px] sm:min-h-[400px] text-center px-4">
-                <div className="flex size-20 items-center justify-center rounded-2xl bg-primary/10 mb-6 overflow-hidden">
-                  <img src="/icon.svg" alt="Nano Banana Pro" className="size-14" />
-                </div>
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5 }}
+                className="flex flex-col items-center justify-center h-full text-center px-4"
+              >
+                <motion.div
+                  animate={{ y: [0, -10, 0] }}
+                  transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
+                  className="flex size-20 items-center justify-center rounded-2xl bg-primary/10 mb-6 overflow-hidden"
+                >
+                  <img src="/icon.svg" alt="Lumina" className="size-14" />
+                </motion.div>
                 <h2 className="font-semibold text-xl mb-2">
-                  Start Creating with Nano Banana
+                  Start Creating with Lumina
                 </h2>
                 <p className="text-muted-foreground max-w-md mb-8">
                   Describe the image you want to create, or upload an image to
@@ -685,16 +833,28 @@ export default function Home() {
                     "A serene Japanese garden at sunset",
                     "A futuristic city in the clouds",
                     "A cozy cabin in snowy mountains",
-                  ].map((suggestion) => (
-                    <Button
+                  ].map((suggestion, idx) => (
+                    <motion.div
                       key={suggestion}
-                      variant="outline"
-                      size="sm"
-                      onClick={() => setPrompt(suggestion)}
-                      className="text-xs"
+                      initial={{ opacity: 0, y: 20 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ delay: idx * 0.1 }}
                     >
-                      {suggestion}
-                    </Button>
+                      <motion.div
+                        whileHover={buttonHoverAnimation}
+                        whileTap={buttonTapAnimation}
+                        className="inline-block"
+                      >
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => setPrompt(suggestion)}
+                          className="text-xs"
+                        >
+                          {suggestion}
+                        </Button>
+                      </motion.div>
+                    </motion.div>
                   ))}
                 </div>
                 <div className="mt-8 text-xs text-muted-foreground/60 hidden sm:block">
@@ -703,131 +863,57 @@ export default function Home() {
                   <kbd className="px-1.5 py-0.5 bg-muted rounded text-[10px]">⌘D</kbd> Dark mode{" · "}
                   <kbd className="px-1.5 py-0.5 bg-muted rounded text-[10px]">⌘U</kbd> Upload
                 </div>
-              </div>
+              </motion.div>
             ) : (
               <div className="space-y-6 py-4">
-                {messages.map((message) => (
-                  <div
-                    key={message.id}
-                    className={`flex ${
-                      message.role === "user" ? "justify-end" : "justify-start"
-                    }`}
-                  >
-                    <div
-                      className={`max-w-[85%] ${
-                        message.role === "user"
-                          ? "bg-primary text-primary-foreground rounded-2xl rounded-br-md px-4 py-3"
-                          : "space-y-3"
-                      }`}
-                    >
-                      {/* User uploaded images */}
-                      {message.role === "user" && message.images && (
-                        <div className="flex flex-wrap gap-2 mb-2">
-                          {message.images.map((img, idx) => (
-                            <img
-                              key={idx}
-                              src={`data:${img.mimeType};base64,${img.data}`}
-                              alt={`Uploaded ${idx + 1}`}
-                              className="max-w-32 rounded-lg"
-                            />
-                          ))}
-                        </div>
-                      )}
-
-                      {/* Message content */}
-                      {message.content && (
-                        <p
-                          className={
-                            message.role === "assistant"
-                              ? "text-foreground"
-                              : ""
-                          }
-                        >
-                          {message.content}
-                        </p>
-                      )}
-
-                      {/* Generated images */}
-                      {message.role === "assistant" && message.images && (
-                        <div className="space-y-2">
-                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                            {message.images.map((img, idx) => (
-                              <div key={idx} className="relative group">
-                                <img
-                                  src={`data:${img.mimeType};base64,${img.data}`}
-                                  alt={`Generated ${idx + 1}`}
-                                  className="rounded-xl border shadow-sm w-full cursor-pointer hover:opacity-95 transition-opacity"
-                                  onClick={() => setPreviewImage(img)}
-                                />
-                                <div className="absolute top-2 right-2 flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                                  <Button
-                                    size="icon"
-                                    variant="secondary"
-                                    className="size-8"
-                                    onClick={(e) => {
-                                      e.stopPropagation();
-                                      setPreviewImage(img);
-                                    }}
-                                    title="Fullscreen"
-                                  >
-                                    <Maximize2 className="size-3" />
-                                  </Button>
-                                  <Button
-                                    size="icon"
-                                    variant="secondary"
-                                    className="size-8"
-                                    onClick={(e) => {
-                                      e.stopPropagation();
-                                      copyImageToClipboard(img.data, img.mimeType);
-                                    }}
-                                    title="Copy to clipboard"
-                                  >
-                                    <Copy className="size-3" />
-                                  </Button>
-                                  <Button
-                                    size="icon"
-                                    variant="secondary"
-                                    className="size-8"
-                                    onClick={(e) => {
-                                      e.stopPropagation();
-                                      downloadImage(img.data, img.mimeType, idx);
-                                    }}
-                                    title="Download"
-                                  >
-                                    <Download className="size-3" />
-                                  </Button>
-                                </div>
-                              </div>
-                            ))}
-                          </div>
-                          {message.metadata && (
-                            <div className="text-xs text-muted-foreground/70 flex gap-3">
-                              <span>{message.metadata.aspectRatio}</span>
-                              <span>·</span>
-                              <span>{message.metadata.resolution}</span>
-                            </div>
-                          )}
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                ))}
+                <AnimatePresence>
+                  {messages.map((message) => (
+                    <AIMessage
+                      key={message.id}
+                      role={message.role}
+                      content={message.content}
+                      images={message.images}
+                      metadata={message.metadata}
+                      onImageClick={(img) => setPreviewImage(img)}
+                      onCopyImage={copyImageToClipboard}
+                      onDownloadImage={downloadImage}
+                      onCopyUrl={copyPublicUrl}
+                    />
+                  ))}
+                </AnimatePresence>
 
                 {isLoading && (
-                  <div className="flex justify-start">
+                  <motion.div
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 0.3 }}
+                    className="flex justify-start"
+                  >
                     <div className="flex items-center gap-3 bg-muted rounded-2xl px-4 py-3">
                       <Spinner className="size-5" />
                       <span className="text-muted-foreground">
                         Generating...
                       </span>
                     </div>
-                  </div>
+                  </motion.div>
                 )}
 
                 {lastError && !isLoading && (
-                  <div className="flex justify-start">
+                  <motion.div
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 0.3 }}
+                    className="flex justify-start"
+                  >
                     <div className="flex items-center gap-3 bg-destructive/10 border border-destructive/20 rounded-2xl px-4 py-3">
-                      <AlertCircle className="size-5 text-destructive" />
+                      <motion.div
+                        animate={{ rotate: [0, 10, -10, 0] }}
+                        transition={{ duration: 0.5, repeat: 3 }}
+                      >
+                        <AlertCircle className="size-5 text-destructive" />
+                      </motion.div>
                       <span className="text-destructive text-sm flex-1">
                         {lastError}
                       </span>
@@ -841,35 +927,54 @@ export default function Home() {
                         Retry
                       </Button>
                     </div>
-                  </div>
+                  </motion.div>
                 )}
+
+                {/* Scroll anchor */}
+                <div ref={messagesEndRef} />
               </div>
             )}
           </ScrollArea>
 
           {/* Input Area */}
-          <div className="mt-auto pt-4 border-t">
+          <div className="shrink-0 pt-4 border-t">
             {/* Uploaded images preview */}
-            {uploadedImages.length > 0 && (
-              <div className="flex flex-wrap gap-2 mb-3">
-                {uploadedImages.map((img, idx) => (
-                  <div key={idx} className="relative">
-                    <img
-                      src={`data:${img.mimeType};base64,${img.data}`}
-                      alt={`Upload ${idx + 1}`}
-                      className="h-16 w-auto rounded-lg border"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => removeUploadedImage(idx)}
-                      className="absolute -top-1.5 -right-1.5 size-5 flex items-center justify-center rounded-full bg-destructive text-destructive-foreground text-xs"
+            <AnimatePresence>
+              {uploadedImages.length > 0 && (
+                <motion.div
+                  initial={{ opacity: 0, height: 0 }}
+                  animate={{ opacity: 1, height: "auto" }}
+                  exit={{ opacity: 0, height: 0 }}
+                  className="flex flex-wrap gap-2 mb-3"
+                >
+                  {uploadedImages.map((img, idx) => (
+                    <motion.div
+                      key={idx}
+                      initial={{ opacity: 0, scale: 0.8 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      exit={{ opacity: 0, scale: 0.8 }}
+                      transition={{ type: "spring", stiffness: 400, damping: 25 }}
+                      className="relative"
                     >
-                      <X className="size-3" />
-                    </button>
-                  </div>
-                ))}
-              </div>
-            )}
+                      <img
+                        src={`data:${img.mimeType};base64,${img.data}`}
+                        alt={`Upload ${idx + 1}`}
+                        className="h-16 w-auto rounded-lg border"
+                      />
+                      <motion.button
+                        type="button"
+                        onClick={() => removeUploadedImage(idx)}
+                        whileHover={{ scale: 1.1 }}
+                        whileTap={{ scale: 0.9 }}
+                        className="absolute -top-1.5 -right-1.5 size-5 flex items-center justify-center rounded-full bg-destructive text-destructive-foreground text-xs"
+                      >
+                        <X className="size-3" />
+                      </motion.button>
+                    </motion.div>
+                  ))}
+                </motion.div>
+              )}
+            </AnimatePresence>
 
             <form onSubmit={handleSubmit} className="flex gap-3">
               <input
@@ -915,28 +1020,40 @@ export default function Home() {
                   >
                     <History className="size-5" />
                   </Button>
-                  {showHistory && (
-                    <div className="absolute bottom-full left-0 mb-2 w-72 max-h-64 overflow-y-auto bg-popover border rounded-lg shadow-lg z-50">
-                      <div className="p-2 border-b">
-                        <span className="text-sm font-medium">Recent Prompts</span>
-                      </div>
-                      <div className="p-1">
-                        {promptHistory.map((historyPrompt, idx) => (
-                          <button
-                            key={idx}
-                            type="button"
-                            onClick={() => {
-                              setPrompt(historyPrompt);
-                              setShowHistory(false);
-                            }}
-                            className="w-full text-left px-3 py-2 text-sm rounded hover:bg-accent truncate"
-                          >
-                            {historyPrompt}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                  )}
+                  <AnimatePresence>
+                    {showHistory && (
+                      <motion.div
+                        initial={{ opacity: 0, y: 10, scale: 0.95 }}
+                        animate={{ opacity: 1, y: 0, scale: 1 }}
+                        exit={{ opacity: 0, y: 10, scale: 0.95 }}
+                        transition={{ type: "spring", stiffness: 400, damping: 25 }}
+                        className="absolute bottom-full left-0 mb-2 w-72 max-h-64 overflow-y-auto bg-popover border rounded-lg shadow-lg z-50"
+                      >
+                        <div className="p-2 border-b">
+                          <span className="text-sm font-medium">Recent Prompts</span>
+                        </div>
+                        <div className="p-1">
+                          {promptHistory.map((historyPrompt, idx) => (
+                            <motion.button
+                              key={idx}
+                              initial={{ opacity: 0, x: -10 }}
+                              animate={{ opacity: 1, x: 0 }}
+                              transition={{ delay: idx * 0.05 }}
+                              whileHover={{ backgroundColor: "var(--accent)", transition: { duration: 0.2 } }}
+                              type="button"
+                              onClick={() => {
+                                setPrompt(historyPrompt);
+                                setShowHistory(false);
+                              }}
+                              className="w-full text-left px-3 py-2 text-sm rounded truncate"
+                            >
+                              {historyPrompt}
+                            </motion.button>
+                          ))}
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
                 </div>
               )}
               <div className="flex-1 relative">
@@ -960,13 +1077,24 @@ export default function Home() {
                   </span>
                 )}
               </div>
-              <Button
-                type="submit"
-                disabled={isLoading || (!prompt.trim() && uploadedImages.length === 0)}
-                size="icon"
+              <motion.div
+                whileHover={!isLoading && prompt.trim() ? buttonHoverAnimation : {}}
+                whileTap={!isLoading && prompt.trim() ? buttonTapAnimation : {}}
+                className="inline-block"
               >
-                <Send className="size-5" />
-              </Button>
+                <Button
+                  type="submit"
+                  disabled={isLoading || (!prompt.trim() && uploadedImages.length === 0)}
+                  size="icon"
+                >
+                  <motion.div
+                    animate={isLoading ? { rotate: 360 } : {}}
+                    transition={isLoading ? { duration: 1, repeat: Infinity, ease: "linear" } : {}}
+                  >
+                    <Send className="size-5" />
+                  </motion.div>
+                </Button>
+              </motion.div>
             </form>
           </div>
         </div>

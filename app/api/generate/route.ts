@@ -1,8 +1,20 @@
 import { GoogleGenAI, Modality } from "@google/genai";
 import { NextRequest, NextResponse } from "next/server";
+import { randomUUID } from "crypto";
 
+// Configure the AI client with optional custom baseURL and authorization
 const ai = new GoogleGenAI({
   apiKey: process.env.GEMINI_API_KEY!,
+  httpOptions: {
+    // Support custom base URL from environment variable
+    baseUrl: process.env.GEMINI_BASE_URL,
+    // Support custom authorization header
+    headers: process.env.GEMINI_AUTH_TOKEN
+      ? {
+          Authorization: `Bearer ${process.env.GEMINI_AUTH_TOKEN}`,
+        }
+      : undefined,
+  },
 });
 
 export interface GenerateRequest {
@@ -73,6 +85,7 @@ export async function POST(request: NextRequest) {
       images: Array<{
         data: string;
         mimeType: string;
+        r2Url?: string;
       }>;
     } = {
       images: [],
@@ -89,6 +102,52 @@ export async function POST(request: NextRequest) {
             data: part.inlineData.data || "",
             mimeType: part.inlineData.mimeType || "image/png",
           });
+        }
+      }
+    }
+
+    // Upload images to R2 if configured
+    if (result.images.length > 0) {
+      const accountId = process.env.CF_ACCOUNT_ID;
+      const apiToken = process.env.CF_API_TOKEN;
+      const bucketName = process.env.CF_BUCKET_NAME || "assets";
+      const publicDomain = process.env.CF_PUBLIC_DOMAIN || "assets.nazha.co";
+
+      if (accountId && apiToken) {
+        // Upload each image to R2 directly
+        for (const image of result.images) {
+          try {
+            // Generate UUID filename
+            const uuid = randomUUID();
+            const extension = image.mimeType.split("/")[1] || "png";
+            const fileName = `${uuid}.${extension}`;
+            const key = `web-banana/${fileName}`;
+
+            // Convert base64 to buffer
+            const buffer = Buffer.from(image.data, "base64");
+
+            // Upload to Cloudflare R2
+            const uploadUrl = `https://api.cloudflare.com/client/v4/accounts/${accountId}/r2/buckets/${bucketName}/objects/${key}`;
+
+            const uploadResponse = await fetch(uploadUrl, {
+              method: "PUT",
+              body: buffer,
+              headers: {
+                Authorization: `Bearer ${apiToken}`,
+                "Content-Type": image.mimeType,
+              },
+            });
+
+            if (uploadResponse.ok) {
+              const uploadData = await uploadResponse.json();
+              if (uploadData.success) {
+                image.r2Url = `https://${publicDomain}/${key}`;
+              }
+            }
+          } catch (error) {
+            console.error("Failed to upload image to R2:", error);
+            // Continue without R2 URL if upload fails
+          }
         }
       }
     }

@@ -234,22 +234,22 @@ export default function GalleryPage() {
             variants={containerVariants}
             initial="hidden"
             animate="visible"
-            className="columns-2 sm:columns-3 lg:columns-4 xl:columns-5 gap-4 space-y-4"
+            className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4"
           >
             <AnimatePresence>
               {images.map((image, index) => (
                 <motion.div
                   key={image.key}
                   variants={itemVariants}
-                  className="relative break-inside-avoid group"
+                  className="relative group"
                   onHoverStart={() => setHoveredIndex(index)}
                   onHoverEnd={() => setHoveredIndex(null)}
                 >
-                  <div className="relative overflow-hidden rounded-lg border bg-card shadow-sm">
+                  <div className="relative overflow-hidden rounded-lg border bg-card shadow-sm aspect-square">
                     <img
                       src={image.url}
                       alt={`Gallery image ${index + 1}`}
-                      className="w-full h-auto object-cover"
+                      className="w-full h-full object-cover"
                       loading="lazy"
                     />
 

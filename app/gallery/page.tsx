@@ -236,15 +236,16 @@ export default function GalleryPage() {
             animate="visible"
             className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4"
           >
-            <AnimatePresence>
-              {images.map((image, index) => (
-                <motion.div
-                  key={image.key}
-                  variants={itemVariants}
-                  className="relative group"
-                  onHoverStart={() => setHoveredIndex(index)}
-                  onHoverEnd={() => setHoveredIndex(null)}
-                >
+            {images.map((image, index) => (
+              <motion.div
+                key={image.key}
+                variants={itemVariants}
+                initial="hidden"
+                animate="visible"
+                className="relative group"
+                onHoverStart={() => setHoveredIndex(index)}
+                onHoverEnd={() => setHoveredIndex(null)}
+              >
                   <div className="relative overflow-hidden rounded-lg border bg-card shadow-sm aspect-square">
                     <img
                       src={image.url}
@@ -340,7 +341,6 @@ export default function GalleryPage() {
                   </div>
                 </motion.div>
               ))}
-            </AnimatePresence>
           </motion.div>
         )}
       </main>

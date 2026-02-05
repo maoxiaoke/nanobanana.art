@@ -61,6 +61,15 @@ export async function GET(request: NextRequest) {
     const data = await response.json();
 
     if (data.success && data.result) {
+      // Check if objects array exists
+      if (!data.result.objects || !Array.isArray(data.result.objects)) {
+        console.log("R2 API response:", JSON.stringify(data, null, 2));
+        return NextResponse.json({
+          success: true,
+          objects: [], // Return empty array if no objects
+        });
+      }
+
       const objects: R2Object[] = data.result.objects.map((obj: any) => ({
         key: obj.key,
         url: `https://${publicDomain}/${obj.key}`,

@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import Masonry from "react-masonry-css";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Spinner } from "@/components/ui/spinner";
@@ -13,6 +14,7 @@ import {
   Link as LinkIcon,
   Upload,
   ImageIcon,
+  Trash2,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 
@@ -29,6 +31,8 @@ export default function GalleryPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [previewImage, setPreviewImage] = useState<R2Image | null>(null);
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
+  const [deleteConfirm, setDeleteConfirm] = useState<R2Image | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
 
   useEffect(() => {
     fetchImages();
@@ -102,6 +106,36 @@ export default function GalleryPage() {
     } catch (error) {
       toast.error("Failed to load image for editing");
       console.error(error);
+    }
+  };
+
+  const handleDeleteImage = async (image: R2Image) => {
+    try {
+      setIsDeleting(true);
+      const response = await fetch("/api/delete-r2", {
+        method: "DELETE",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ key: image.key }),
+      });
+
+      const data = await response.json();
+
+      if (data.success) {
+        toast.success("Image deleted successfully");
+        // Remove from local state
+        setImages((prev) => prev.filter((img) => img.key !== image.key));
+        setDeleteConfirm(null);
+        setPreviewImage(null);
+      } else {
+        toast.error(data.error || "Failed to delete image");
+      }
+    } catch (error) {
+      toast.error("Failed to delete image");
+      console.error(error);
+    } finally {
+      setIsDeleting(false);
     }
   };
 
@@ -190,10 +224,10 @@ export default function GalleryPage() {
       {/* Main Content */}
       <main className="container mx-auto px-4 sm:px-6 py-8">
         {isLoading ? (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4"
+          <Masonry
+            breakpointCols={{ default: 5, 1536: 4, 1024: 3, 640: 2 }}
+            className="flex gap-4 -ml-4"
+            columnClassName="pl-4 bg-clip-padding"
           >
             {Array.from({ length: 12 }).map((_, i) => (
               <motion.div
@@ -201,10 +235,11 @@ export default function GalleryPage() {
                 initial={{ opacity: 0, scale: 0.9 }}
                 animate={{ opacity: 1, scale: 1 }}
                 transition={{ delay: i * 0.05 }}
-                className="aspect-square rounded-lg bg-muted animate-pulse"
+                className="rounded-lg bg-muted animate-pulse mb-4"
+                style={{ height: `${Math.random() * 200 + 200}px` }}
               />
             ))}
-          </motion.div>
+          </Masonry>
         ) : images.length === 0 ? (
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -230,11 +265,10 @@ export default function GalleryPage() {
             </Button>
           </motion.div>
         ) : (
-          <motion.div
-            variants={containerVariants}
-            initial="hidden"
-            animate="visible"
-            className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4"
+          <Masonry
+            breakpointCols={{ default: 5, 1536: 4, 1024: 3, 640: 2 }}
+            className="flex gap-4 -ml-4"
+            columnClassName="pl-4 bg-clip-padding"
           >
             {images.map((image, index) => (
               <motion.div
@@ -242,15 +276,15 @@ export default function GalleryPage() {
                 variants={itemVariants}
                 initial="hidden"
                 animate="visible"
-                className="relative group"
+                className="relative group mb-4"
                 onHoverStart={() => setHoveredIndex(index)}
                 onHoverEnd={() => setHoveredIndex(null)}
               >
-                  <div className="relative overflow-hidden rounded-lg border bg-card shadow-sm aspect-square">
+                  <div className="relative overflow-hidden rounded-lg border bg-card shadow-sm">
                     <img
                       src={image.url}
                       alt={`Gallery image ${index + 1}`}
-                      className="w-full h-full object-cover"
+                      className="w-full h-auto object-cover"
                       loading="lazy"
                     />
 
@@ -335,13 +369,31 @@ export default function GalleryPage() {
                               <Upload className="size-4" />
                             </Button>
                           </motion.div>
+
+                          <motion.div
+                            custom={4}
+                            variants={actionButtonVariants}
+                            initial="hidden"
+                            animate="visible"
+                            exit="hidden"
+                          >
+                            <Button
+                              variant="destructive"
+                              size="icon-sm"
+                              onClick={() => setDeleteConfirm(image)}
+                              title="Delete image"
+                              className="bg-destructive/90 hover:bg-destructive"
+                            >
+                              <Trash2 className="size-4" />
+                            </Button>
+                          </motion.div>
                         </motion.div>
                       )}
                     </AnimatePresence>
                   </div>
                 </motion.div>
               ))}
-          </motion.div>
+          </Masonry>
         )}
       </main>
 
@@ -388,9 +440,67 @@ export default function GalleryPage() {
                   <Upload className="size-4 mr-2" />
                   Edit
                 </Button>
+                <Button
+                  variant="destructive"
+                  size="sm"
+                  onClick={() => {
+                    setDeleteConfirm(previewImage);
+                    setPreviewImage(null);
+                  }}
+                >
+                  <Trash2 className="size-4 mr-2" />
+                  Delete
+                </Button>
               </div>
             </div>
           )}
+        </DialogContent>
+      </Dialog>
+
+      {/* Delete Confirmation Dialog */}
+      <Dialog open={!!deleteConfirm} onOpenChange={() => setDeleteConfirm(null)}>
+        <DialogContent className="sm:max-w-md" showCloseButton={true}>
+          <DialogTitle>Delete Image</DialogTitle>
+          <div className="space-y-4">
+            <p className="text-muted-foreground text-sm">
+              Are you sure you want to delete this image? This action cannot be undone.
+            </p>
+            {deleteConfirm && (
+              <div className="rounded-lg border overflow-hidden">
+                <img
+                  src={deleteConfirm.url}
+                  alt="Delete preview"
+                  className="w-full h-auto max-h-48 object-contain bg-muted"
+                />
+              </div>
+            )}
+            <div className="flex gap-2 justify-end">
+              <Button
+                variant="outline"
+                onClick={() => setDeleteConfirm(null)}
+                disabled={isDeleting}
+              >
+                Cancel
+              </Button>
+              <Button
+                variant="destructive"
+                onClick={() => deleteConfirm && handleDeleteImage(deleteConfirm)}
+                disabled={isDeleting}
+              >
+                {isDeleting ? (
+                  <>
+                    <Spinner className="mr-2" />
+                    Deleting...
+                  </>
+                ) : (
+                  <>
+                    <Trash2 className="size-4 mr-2" />
+                    Delete
+                  </>
+                )}
+              </Button>
+            </div>
+          </div>
         </DialogContent>
       </Dialog>
     </div>

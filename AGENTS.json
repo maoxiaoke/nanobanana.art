@@ -3,7 +3,8 @@
   "workflow": [
     "选择一个未完成的 feature",
     "根据需求内容进行合理实现",
-    "Test every feature with Playwright",
+    "Test every feature with Playwright (Screenshots/Console errors/Terminals errors)",
+    "验证成功后，summarize what you have done in what-you-have-done",
     "提交 PR"
   ],
   "features": [
@@ -16,6 +17,18 @@
         "支持图片的放大、预览、复制等操作，支持将图片重新填入输入框进行二次编辑",
         "这个页面提供一个单独的入口"
       ],
+      "passes": true
+    },
+    {
+      "id": "F002",
+      "category": "optimization",
+      "description": "画廊使用瀑布流的方式，支持图片删除",
+      "details": [
+        "画廊使用瀑布流的方式，保持图片的原有宽高比",
+        "支持图片删除",
+        "优化图片预览组件"
+      ],
+      "what-you-have-done": "Implemented masonry/waterfall layout using react-masonry-css that preserves original image aspect ratios. Added delete functionality with confirmation dialog. Created DELETE API endpoint at /api/delete-r2/route.ts for R2 object deletion. Enhanced preview component with delete button. Responsive design adapts from 2 to 5 columns based on screen size. All features tested with Playwright showing proper layout, hover interactions, and delete confirmation.",
       "passes": true
     }
   ],

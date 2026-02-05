@@ -25,6 +25,10 @@ interface R2Image {
   uploaded: string;
 }
 
+interface ImageDimensions {
+  [key: string]: number; // aspectRatio (width/height)
+}
+
 export default function GalleryPage() {
   const router = useRouter();
   const [images, setImages] = useState<R2Image[]>([]);
@@ -33,6 +37,7 @@ export default function GalleryPage() {
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
   const [deleteConfirm, setDeleteConfirm] = useState<R2Image | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
+  const [imageDimensions, setImageDimensions] = useState<ImageDimensions>({});
 
   useEffect(() => {
     fetchImages();
@@ -137,6 +142,15 @@ export default function GalleryPage() {
     } finally {
       setIsDeleting(false);
     }
+  };
+
+  const handleImageLoad = (imageKey: string, event: React.SyntheticEvent<HTMLImageElement>) => {
+    const img = event.currentTarget;
+    const aspectRatio = img.naturalWidth / img.naturalHeight;
+    setImageDimensions(prev => ({
+      ...prev,
+      [imageKey]: aspectRatio
+    }));
   };
 
   // Animation variants
@@ -270,22 +284,30 @@ export default function GalleryPage() {
             className="flex gap-4 -ml-4"
             columnClassName="pl-4 bg-clip-padding"
           >
-            {images.map((image, index) => (
-              <motion.div
-                key={image.key}
-                variants={itemVariants}
-                initial="hidden"
-                animate="visible"
-                className="relative group mb-4"
-                onHoverStart={() => setHoveredIndex(index)}
-                onHoverEnd={() => setHoveredIndex(null)}
-              >
-                  <div className="relative overflow-hidden rounded-lg border bg-card shadow-sm">
+            {images.map((image, index) => {
+              const aspectRatio = imageDimensions[image.key];
+              const hasLoaded = aspectRatio !== undefined;
+
+              return (
+                <motion.div
+                  key={image.key}
+                  variants={itemVariants}
+                  initial="hidden"
+                  animate="visible"
+                  className="relative group mb-4"
+                  onHoverStart={() => setHoveredIndex(index)}
+                  onHoverEnd={() => setHoveredIndex(null)}
+                >
+                  <div
+                    className="relative overflow-hidden rounded-lg border bg-card shadow-sm"
+                    style={hasLoaded ? { aspectRatio: aspectRatio.toString() } : { aspectRatio: '1' }}
+                  >
                     <img
                       src={image.url}
                       alt={`Gallery image ${index + 1}`}
-                      className="w-full h-auto object-cover"
+                      className="w-full h-full object-cover"
                       loading="lazy"
+                      onLoad={(e) => handleImageLoad(image.key, e)}
                     />
 
                     {/* Hover Overlay with Actions */}
@@ -392,7 +414,8 @@ export default function GalleryPage() {
                     </AnimatePresence>
                   </div>
                 </motion.div>
-              ))}
+              );
+            })}
           </Masonry>
         )}
       </main>

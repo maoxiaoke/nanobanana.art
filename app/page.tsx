@@ -37,7 +37,9 @@ import {
   History,
   AlertCircle,
   Link,
+  ImageIcon,
 } from "lucide-react";
+import { useRouter } from "next/navigation";
 
 interface Message {
   id: string;
@@ -61,6 +63,7 @@ interface GenerationConfig {
 }
 
 export default function Home() {
+  const router = useRouter();
   const [messages, setMessages] = useState<Message[]>([]);
   const [prompt, setPrompt] = useState("");
   const [isLoading, setIsLoading] = useState(false);
@@ -172,6 +175,19 @@ export default function Home() {
         const lastUserMsg = parsed.findLast((m: Message) => m.role === "user");
         if (lastUserMsg) {
           setLastPrompt(lastUserMsg.content);
+        }
+      }
+
+      // Check if there's an image to edit from the gallery
+      const editImageData = sessionStorage.getItem("editImage");
+      if (editImageData) {
+        try {
+          const imageData = JSON.parse(editImageData);
+          setUploadedImages([imageData]);
+          sessionStorage.removeItem("editImage");
+          toast.success("Image loaded for editing!");
+        } catch (error) {
+          console.error("Failed to load edit image:", error);
         }
       }
     } catch (error) {
@@ -653,6 +669,16 @@ export default function Home() {
           </div>
 
           <div className="flex items-center gap-2">
+            <motion.div whileHover={buttonHoverAnimation} whileTap={buttonTapAnimation} className="inline-block">
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => router.push("/gallery")}
+                title="View gallery"
+              >
+                <ImageIcon className="size-5" />
+              </Button>
+            </motion.div>
             <motion.div whileHover={buttonHoverAnimation} whileTap={buttonTapAnimation} className="inline-block">
               <Button
                 variant="ghost"

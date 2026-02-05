@@ -1,0 +1,28 @@
+{
+  "instructions": "You have a good taste in design",
+  "workflow": [
+    "选择一个未完成的 feature",
+    "根据需求内容进行合理实现",
+    "Test every feature with Playwright",
+    "提交 PR"
+  ],
+  "features": [
+    {
+      "id": "F001",
+      "category": "feat",
+      "description": "从 Cloudflare R2 assets/web-banana 获取所有 objects 预览(这些都是通过 Gemini Banana Pro 生成的)",
+      "details": [
+        "BucketName 为 assets， Custom Domain 为 assets.nazha.co",
+        "支持图片的放大、预览、复制等操作，支持将图片重新填入输入框进行二次编辑",
+        "这个页面提供一个单独的入口"
+      ],
+      "passes": true
+    }
+  ],
+  "resources": [
+    ["Tech Stack of this app", "./resources/tech-stack.md"],
+    ["API Documentation of Gemini Banana Pro", "./resources/api-or-examples"],
+    ["Components and Blocks of Hexta_UI", "./resources/hexta-ui.md"],
+    ["The features that have been fulfilled", "./resources/feature.json"]
+  ]
+}

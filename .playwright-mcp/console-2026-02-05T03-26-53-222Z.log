@@ -1,0 +1,192 @@
+[     431ms] [ERROR] A tree hydrated but some attributes of the server rendered HTML didn't match the client properties. This won't be patched up. This can happen if a SSR-ed Client Component used:
+
+- A server/client branch `if (typeof window !== 'undefined')`.
+- Variable input such as `Date.now()` or `Math.random()` which changes each time it's called.
+- Date formatting in a user's locale which doesn't match the server.
+- External changing data without sending a snapshot of it along with the HTML.
+- Invalid HTML tag nesting.
+
+It can also happen if the client has a browser extension installed which messes with the HTML before React loaded.
+
+%s%s https://react.dev/link/hydration-mismatch 
+
+  ...
+    <RedirectBoundary>
+      <RedirectErrorBoundary router={{...}}>
+        <InnerLayoutRouter url="/gallery" tree={[...]} params={{}} cacheNode={{rsc:<Fragment>, ...}} segmentPath={[...]} ...>
+          <SegmentViewNode type="page" pagePath="gallery/pa...">
+            <SegmentTrieNode>
+            <ClientPageRoot Component={function GalleryPage} serverProvidedParams={{...}}>
+              <GalleryPage params={Promise} searchParams={Promise}>
+                <div className="min-h-scre...">
+                  <header>
+                  <main className="container ...">
+                    <Masonry breakpointCols={{640:2,1024:3,1536:4, ...}} className="flex gap-4..." ...>
+                      <div className="flex gap-4...">
+                        <div style={{width:"20%"}} className="pl-4 bg-cl...">
+                          <motion.div initial={{opacity:0, ...}} animate={{opacity:1,scale:1}} transition={{delay:0}} ...>
+                            <div
+                              className="rounded-lg bg-muted animate-pulse mb-4"
+                              style={{
++                               height: "241.16009926288444px"
+-                               height: "282.187px"
++                               opacity: 0
+-                               opacity: "0"
++                               transform: "scale(0.9)"
+-                               transform: "scale(0.9)"
+                              }}
+                              ref={function useMotionRef.useCallback}
+                            >
+                          <motion.div initial={{opacity:0, ...}} animate={{opacity:1,scale:1}} transition={{delay:0.25}} ...>
+                            <div
+                              className="rounded-lg bg-muted animate-pulse mb-4"
+                              style={{
++                               height: "236.07407531873108px"
+-                               height: "239.844px"
++                               opacity: 0
+-                               opacity: "0"
++                               transform: "scale(0.9)"
+-                               transform: "scale(0.9)"
+                              }}
+                              ref={function useMotionRef.useCallback}
+                            >
+                          <motion.div initial={{opacity:0, ...}} animate={{opacity:1,scale:1}} transition={{delay:0.5}} ...>
+                            <div
+                              className="rounded-lg bg-muted animate-pulse mb-4"
+                              style={{
++                               height: "340.1279112861009px"
+-                               height: "364.58px"
++                               opacity: 0
+-                               opacity: "0"
++                               transform: "scale(0.9)"
+-                               transform: "scale(0.9)"
+                              }}
+                              ref={function useMotionRef.useCallback}
+                            >
+                        <div style={{width:"20%"}} className="pl-4 bg-cl...">
+                          <motion.div initial={{opacity:0, ...}} animate={{opacity:1,scale:1}} transition={{delay:0.05}} ...>
+                            <div
+                              className="rounded-lg bg-muted animate-pulse mb-4"
+                              style={{
++                               height: "369.49380604226076px"
+-                               height: "398.221px"
++                               opacity: 0
+-                               opacity: "0"
++                               transform: "scale(0.9)"
+-                               transform: "scale(0.9)"
+                              }}
+                              ref={function useMotionRef.useCallback}
+                            >
+                          <motion.div initial={{opacity:0, ...}} animate={{opacity:1,scale:1}} transition={{...}} ...>
+                            <div
+                              className="rounded-lg bg-muted animate-pulse mb-4"
+                              style={{
++                               height: "345.5987311405604px"
+-                               height: "345.097px"
++                               opacity: 0
+-                               opacity: "0"
++                               transform: "scale(0.9)"
+-                               transform: "scale(0.9)"
+                              }}
+                              ref={function useMotionRef.useCallback}
+                            >
+                          <motion.div initial={{opacity:0, ...}} animate={{opacity:1,scale:1}} transition={{delay:0.55}} ...>
+                            <div
+                              className="rounded-lg bg-muted animate-pulse mb-4"
+                              style={{
++                               height: "281.56823312703847px"
+-                               height: "357.365px"
++                               opacity: 0
+-                               opacity: "0"
++                               transform: "scale(0.9)"
+-                               transform: "scale(0.9)"
+                              }}
+                              ref={function useMotionRef.useCallback}
+                            >
+                        <div style={{width:"20%"}} className="pl-4 bg-cl...">
+                          <motion.div initial={{opacity:0, ...}} animate={{opacity:1,scale:1}} transition={{delay:0.1}} ...>
+                            <div
+                              className="rounded-lg bg-muted animate-pulse mb-4"
+                              style={{
++                               height: "212.86363337608003px"
+-                               height: "252.032px"
++                               opacity: 0
+-                               opacity: "0"
++                               transform: "scale(0.9)"
+-                               transform: "scale(0.9)"
+                              }}
+                              ref={function useMotionRef.useCallback}
+                            >
+                          <motion.div initial={{opacity:0, ...}} animate={{opacity:1,scale:1}} transition={{...}} ...>
+                            <div
+                              className="rounded-lg bg-muted animate-pulse mb-4"
+                              style={{
++                               height: "379.9976269091091px"
+-                               height: "284.672px"
++                               opacity: 0
+-                               opacity: "0"
++                               transform: "scale(0.9)"
+-                               transform: "scale(0.9)"
+                              }}
+                              ref={function useMotionRef.useCallback}
+                            >
+                        <div style={{width:"20%"}} className="pl-4 bg-cl...">
+                          <motion.div initial={{opacity:0, ...}} animate={{opacity:1,scale:1}} transition={{...}} ...>
+                            <div
+                              className="rounded-lg bg-muted animate-pulse mb-4"
+                              style={{
++                               height: "371.02297203768285px"
+-                               height: "265.285px"
++                               opacity: 0
+-                               opacity: "0"
++                               transform: "scale(0.9)"
+-                               transform: "scale(0.9)"
+                              }}
+                              ref={function useMotionRef.useCallback}
+                            >
+                          <motion.div initial={{opacity:0, ...}} animate={{opacity:1,scale:1}} transition={{delay:0.4}} ...>
+                            <div
+                              className="rounded-lg bg-muted animate-pulse mb-4"
+                              style={{
++                               height: "271.1790277811431px"
+-                               height: "356.386px"
++                               opacity: 0
+-                               opacity: "0"
++                               transform: "scale(0.9)"
+-                               transform: "scale(0.9)"
+                              }}
+                              ref={function useMotionRef.useCallback}
+                            >
+                        <div style={{width:"20%"}} className="pl-4 bg-cl...">
+                          <motion.div initial={{opacity:0, ...}} animate={{opacity:1,scale:1}} transition={{delay:0.2}} ...>
+                            <div
+                              className="rounded-lg bg-muted animate-pulse mb-4"
+                              style={{
++                               height: "333.8104040437538px"
+-                               height: "341.141px"
++                               opacity: 0
+-                               opacity: "0"
++                               transform: "scale(0.9)"
+-                               transform: "scale(0.9)"
+                              }}
+                              ref={function useMotionRef.useCallback}
+                            >
+                          <motion.div initial={{opacity:0, ...}} animate={{opacity:1,scale:1}} transition={{delay:0.45}} ...>
+                            <div
+                              className="rounded-lg bg-muted animate-pulse mb-4"
+                              style={{
++                               height: "344.54254524712996px"
+-                               height: "225.506px"
++                               opacity: 0
+-                               opacity: "0"
++                               transform: "scale(0.9)"
+-                               transform: "scale(0.9)"
+                              }}
+                              ref={function useMotionRef.useCallback}
+                            >
+                  ...
+          ...
+        ...
+ @ http://localhost:3000/_next/static/chunks/41ad5_next_dist_742f8b29._.js:3127
+[   50710ms] [WARNING] Warning: Missing `Description` or `aria-describedby={undefined}` for {DialogContent}. @ http://localhost:3000/_next/static/chunks/41ad5_next_dist_742f8b29._.js:2297
+[   50711ms] [WARNING] Warning: Missing `Description` or `aria-describedby={undefined}` for {DialogContent}. @ http://localhost:3000/_next/static/chunks/41ad5_next_dist_742f8b29._.js:2297

@@ -75,11 +75,12 @@ export default function Home() {
     mimeType: string;
     r2Url?: string;
   } | null>(null);
-  const [config, setConfig] = useState<GenerationConfig>({
-    aspectRatio: "1:1",
+  const defaultConfig: GenerationConfig = {
+    aspectRatio: "16:9",
     resolution: "1K",
     negativePrompt: "",
-  });
+  };
+  const [config, setConfig] = useState<GenerationConfig>(defaultConfig);
   const [uploadedImages, setUploadedImages] = useState<
     Array<{ data: string; mimeType: string }>
   >([]);
@@ -365,7 +366,14 @@ export default function Home() {
       images: uploadedImages.length > 0 ? [...uploadedImages] : undefined,
     };
 
-    setMessages((prev) => [...prev, userMessage]);
+    const assistantId = (Date.now() + 1).toString();
+    const assistantMessage: Message = {
+      id: assistantId,
+      role: "assistant",
+      content: "",
+    };
+
+    setMessages((prev) => [...prev, userMessage, assistantMessage]);
     setLastPrompt(prompt);
     // Add to prompt history if not already present
     if (prompt.trim() && !promptHistory.includes(prompt.trim())) {
@@ -392,10 +400,8 @@ export default function Home() {
         }
       }
 
-      const response = await fetch("/api/generate", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
+      await streamGenerate(
+        {
           prompt: prompt,
           images: allPreviousImages.length > 0 ? allPreviousImages : undefined,
           config: {
@@ -403,27 +409,9 @@ export default function Home() {
             resolution: config.resolution,
             negativePrompt: config.negativePrompt || undefined,
           },
-        }),
-      });
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.error || "Generation failed");
-      }
-
-      const assistantMessage: Message = {
-        id: (Date.now() + 1).toString(),
-        role: "assistant",
-        content: data.text || "",
-        images: data.images,
-        metadata: data.images?.length ? {
-          aspectRatio: config.aspectRatio,
-          resolution: config.resolution,
-        } : undefined,
-      };
-
-      setMessages((prev) => [...prev, assistantMessage]);
+        },
+        assistantId
+      );
       setLastError(null);
     } catch (error) {
       const errorMessage = error instanceof Error ? error.message : "Failed to generate image";
@@ -478,6 +466,105 @@ export default function Home() {
     }
   };
 
+  const streamGenerate = async (
+    payload: {
+      prompt: string;
+      images?: Array<{ data: string; mimeType: string }>;
+      config: {
+        aspectRatio: GenerationConfig["aspectRatio"];
+        resolution: GenerationConfig["resolution"];
+        negativePrompt?: string;
+      };
+    },
+    assistantId: string
+  ) => {
+    const response = await fetch("/api/generate", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "text/event-stream" },
+      body: JSON.stringify({ ...payload, stream: true }),
+    });
+
+    if (!response.ok || !response.body) {
+      let errorMessage = "Generation failed";
+      try {
+        const data = await response.json();
+        errorMessage = data.error || errorMessage;
+      } catch {
+        // ignore parse errors
+      }
+      throw new Error(errorMessage);
+    }
+
+    const reader = response.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = "";
+
+    const updateAssistantContent = (delta: string) => {
+      setMessages((prev) =>
+        prev.map((msg) =>
+          msg.id === assistantId
+            ? { ...msg, content: `${msg.content || ""}${delta}` }
+            : msg
+        )
+      );
+    };
+
+    const finalizeAssistant = (data: { text?: string; images?: Message["images"] }) => {
+      setMessages((prev) =>
+        prev.map((msg) =>
+          msg.id === assistantId
+            ? {
+                ...msg,
+                content: data.text ?? msg.content ?? "",
+                images: data.images,
+                metadata: data.images?.length
+                  ? {
+                      aspectRatio: config.aspectRatio,
+                      resolution: config.resolution,
+                    }
+                  : undefined,
+              }
+            : msg
+        )
+      );
+    };
+
+    const handleEvent = (raw: string) => {
+      if (!raw.trim()) return;
+      const lines = raw.split("\n");
+      let eventType = "message";
+      let dataPayload = "";
+      for (const line of lines) {
+        const cleaned = line.replace(/\r$/, "");
+        if (cleaned.startsWith("event:")) {
+          eventType = cleaned.slice(6).trim();
+        } else if (cleaned.startsWith("data:")) {
+          dataPayload += cleaned.slice(5).trimStart();
+        }
+      }
+      if (!dataPayload) return;
+      const parsed = JSON.parse(dataPayload);
+      if (eventType === "text") {
+        updateAssistantContent(parsed.text || "");
+      } else if (eventType === "done") {
+        finalizeAssistant(parsed);
+      } else if (eventType === "error") {
+        throw new Error(parsed.error || "Generation failed");
+      }
+    };
+
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+      const events = buffer.split("\n\n");
+      buffer = events.pop() || "";
+      for (const event of events) {
+        handleEvent(event);
+      }
+    }
+  };
+
   const clearConversation = () => {
     setMessages([]);
     setUploadedImages([]);
@@ -520,10 +607,17 @@ export default function Home() {
         }
       }
 
-      const response = await fetch("/api/generate", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
+      const assistantId = Date.now().toString();
+      const assistantMessage: Message = {
+        id: assistantId,
+        role: "assistant",
+        content: "",
+      };
+
+      setMessages((prev) => [...prev, assistantMessage]);
+
+      await streamGenerate(
+        {
           prompt: lastPrompt,
           images: allPreviousImages.length > 0 ? allPreviousImages : undefined,
           config: {
@@ -531,27 +625,9 @@ export default function Home() {
             resolution: config.resolution,
             negativePrompt: config.negativePrompt || undefined,
           },
-        }),
-      });
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.error || "Regeneration failed");
-      }
-
-      const assistantMessage: Message = {
-        id: Date.now().toString(),
-        role: "assistant",
-        content: data.text || "",
-        images: data.images,
-        metadata: data.images?.length ? {
-          aspectRatio: config.aspectRatio,
-          resolution: config.resolution,
-        } : undefined,
-      };
-
-      setMessages((prev) => [...prev, assistantMessage]);
+        },
+        assistantId
+      );
     } catch (error) {
       toast.error(
         error instanceof Error ? error.message : "Failed to regenerate image"
@@ -607,15 +683,21 @@ export default function Home() {
 
       {/* Fullscreen Image Preview Dialog */}
       <Dialog open={!!previewImage} onOpenChange={() => setPreviewImage(null)}>
-        <DialogContent className="max-w-[90vw] max-h-[90vh] p-2 sm:p-4" showCloseButton={true} aria-describedby={undefined}>
+        <DialogContent
+          className="w-[96vw] max-w-[96vw] h-[90vh] max-h-[90vh] p-3 sm:p-4 sm:max-w-[96vw]"
+          showCloseButton={true}
+          aria-describedby={undefined}
+        >
           <DialogTitle className="sr-only">Image Preview</DialogTitle>
           {previewImage && (
-            <div className="flex flex-col items-center gap-4">
-              <img
-                src={previewImage.data ? `data:${previewImage.mimeType};base64,${previewImage.data}` : previewImage.r2Url}
-                alt="Preview"
-                className="max-w-full max-h-[75vh] object-contain rounded-lg"
-              />
+            <div className="flex h-full flex-col items-center gap-4">
+              <div className="flex w-full flex-1 items-center justify-center min-h-0">
+                <img
+                  src={previewImage.data ? `data:${previewImage.mimeType};base64,${previewImage.data}` : previewImage.r2Url}
+                  alt="Preview"
+                  className="max-h-full max-w-full object-contain rounded-lg"
+                />
+              </div>
               <div className="flex gap-2">
                 {previewImage.data && (
                   <>

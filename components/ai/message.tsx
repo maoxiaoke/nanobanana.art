@@ -4,6 +4,7 @@ import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Message } from "@/components/ui/message";
+import { Thinking } from "@/components/ui/thinking";
 import { Copy, Download, Link as LinkIcon } from "lucide-react";
 
 interface AIMessageProps {
@@ -63,6 +64,10 @@ export function AIMessage({
   onCopyUrl,
   className,
 }: AIMessageProps) {
+  const thinkingMatch = content?.match(/^\s*Thinking Process\s*:\s*([\s\S]*)$/i);
+  const isThinking = role === "assistant" && Boolean(thinkingMatch);
+  const thinkingContent = thinkingMatch?.[1]?.trim();
+
   return (
     <motion.div
       initial="hidden"
@@ -74,7 +79,12 @@ export function AIMessage({
         className
       )}
     >
-      <div className={cn("max-w-[85%] space-y-3", role === "user" ? "ml-auto" : "")}>
+      <div
+        className={cn(
+          "space-y-3",
+          role === "user" ? "ml-auto max-w-[85%]" : images?.length ? "max-w-[92%]" : "max-w-[85%]"
+        )}
+      >
         {/* User uploaded images */}
         {role === "user" && images && images.some(img => img.data) && (
           <div className="flex flex-wrap gap-2">
@@ -91,16 +101,22 @@ export function AIMessage({
 
         {/* Message content using HextaUI Message component */}
         {content && (
-          <Message role={role}>
-            {content}
-          </Message>
+          isThinking ? (
+            <Thinking loading={false}>
+              {thinkingContent || content}
+            </Thinking>
+          ) : (
+            <Message role={role}>
+              {content}
+            </Message>
+          )
         )}
 
         {/* Generated images */}
         {role === "assistant" && images && (
           <div className="space-y-2">
             {images.some(img => img.data || img.r2Url) ? (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 2xl:grid-cols-2 gap-4">
                 {images.filter(img => img.data || img.r2Url).map((img, idx) => (
                   <motion.div
                     key={idx}

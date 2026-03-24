@@ -171,7 +171,7 @@ export default function GalleryPage() {
       y: 0,
       scale: 1,
       transition: {
-        type: "spring",
+        type: "spring" as const,
         stiffness: 300,
         damping: 25,
       },
@@ -194,7 +194,7 @@ export default function GalleryPage() {
       scale: 1,
       transition: {
         delay: custom * 0.05,
-        type: "spring",
+        type: "spring" as const,
         stiffness: 400,
         damping: 20,
       },

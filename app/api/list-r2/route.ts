@@ -28,7 +28,7 @@ export async function GET(request: NextRequest) {
           success: false,
           error: "Cloudflare R2 is not configured",
         },
-        { status: 500 }
+        { status: 500 },
       );
     }
 
@@ -54,7 +54,7 @@ export async function GET(request: NextRequest) {
           success: false,
           error: `List failed: ${response.statusText}`,
         },
-        { status: response.status }
+        { status: response.status },
       );
     }
 
@@ -88,7 +88,7 @@ export async function GET(request: NextRequest) {
         success: false,
         error: data.errors?.[0]?.message || "List failed",
       },
-      { status: 500 }
+      { status: 500 },
     );
   } catch (error) {
     console.error("R2 list error:", error);
@@ -97,7 +97,7 @@ export async function GET(request: NextRequest) {
         success: false,
         error: error instanceof Error ? error.message : "List failed",
       },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

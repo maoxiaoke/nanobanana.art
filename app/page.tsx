@@ -82,7 +82,7 @@ export default function Home() {
   };
   const [config, setConfig] = useState<GenerationConfig>(defaultConfig);
   const [uploadedImages, setUploadedImages] = useState<
-    Array<{ data: string; mimeType: string }>
+    Array<{ data: string; mimeType: string; name?: string }>
   >([]);
   const [promptHistory, setPromptHistory] = useState<string[]>([]);
   const [showHistory, setShowHistory] = useState(false);
@@ -298,7 +298,7 @@ export default function Home() {
         const base64 = (reader.result as string).split(",")[1];
         setUploadedImages((prev) => [
           ...prev,
-          { data: base64, mimeType: file.type },
+          { data: base64, mimeType: file.type, name: file.name },
         ]);
       };
       reader.readAsDataURL(file);
@@ -348,7 +348,7 @@ export default function Home() {
         const base64 = (reader.result as string).split(",")[1];
         setUploadedImages((prev) => [
           ...prev,
-          { data: base64, mimeType: file.type },
+          { data: base64, mimeType: file.type, name: file.name },
         ]);
       };
       reader.readAsDataURL(file);
@@ -1062,13 +1062,18 @@ export default function Home() {
                       animate={{ opacity: 1, scale: 1 }}
                       exit={{ opacity: 0, scale: 0.8 }}
                       transition={{ type: "spring", stiffness: 400, damping: 25 }}
-                      className="relative"
+                      className="relative flex flex-col items-center max-w-[100px]"
                     >
                       <img
                         src={`data:${img.mimeType};base64,${img.data}`}
-                        alt={`Upload ${idx + 1}`}
+                        alt={img.name || `Upload ${idx + 1}`}
                         className="h-16 w-auto rounded-lg border"
                       />
+                      {img.name && (
+                        <span className="mt-1 text-[10px] text-muted-foreground truncate w-full text-center" title={img.name}>
+                          {img.name}
+                        </span>
+                      )}
                       <motion.button
                         type="button"
                         onClick={() => removeUploadedImage(idx)}

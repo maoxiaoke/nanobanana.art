@@ -87,13 +87,13 @@ export function AIMessage({
       >
         {/* User uploaded images */}
         {role === "user" && images && images.some(img => img.data) && (
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap gap-2 justify-end">
             {images.filter(img => img.data).map((img, idx) => (
               <img
                 key={idx}
                 src={`data:${img.mimeType};base64,${img.data}`}
                 alt={`Uploaded ${idx + 1}`}
-                className="max-w-32 rounded-lg"
+                className="max-w-32 max-h-32 w-auto h-auto rounded-lg object-contain"
               />
             ))}
           </div>

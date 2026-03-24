@@ -1,4 +1,4 @@
-import { GoogleGenAI, Modality } from "@google/genai";
+import { GoogleGenAI, Modality, ThinkingLevel } from "@google/genai";
 import { NextRequest, NextResponse } from "next/server";
 import { randomUUID } from "crypto";
 
@@ -74,7 +74,9 @@ export async function POST(request: NextRequest) {
         async start(controller) {
           const sendEvent = (event: string, data: unknown) => {
             controller.enqueue(
-              encoder.encode(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`)
+              encoder.encode(
+                `event: ${event}\ndata: ${JSON.stringify(data)}\n\n`,
+              ),
             );
           };
 
@@ -84,6 +86,10 @@ export async function POST(request: NextRequest) {
               contents: contents,
               config: {
                 responseModalities: [Modality.TEXT, Modality.IMAGE],
+                // thinkingConfig: {
+                //   includeThoughts: true,
+                //   thinkingLevel: ThinkingLevel.HIGH,
+                // },
                 imageConfig: {
                   aspectRatio: config?.aspectRatio || "16:9",
                   imageSize: config?.resolution || "1K",
@@ -121,7 +127,8 @@ export async function POST(request: NextRequest) {
               const accountId = process.env.CF_ACCOUNT_ID;
               const apiToken = process.env.CF_API_TOKEN;
               const bucketName = process.env.CF_BUCKET_NAME || "assets";
-              const publicDomain = process.env.CF_PUBLIC_DOMAIN || "assets.nazha.co";
+              const publicDomain =
+                process.env.CF_PUBLIC_DOMAIN || "assets.nazha.co";
 
               if (accountId && apiToken) {
                 for (const image of imagesResult) {
@@ -176,7 +183,7 @@ export async function POST(request: NextRequest) {
     }
 
     const response = await ai.models.generateContent({
-      model: "gemini-3-pro-image-preview",
+      model: "pub-gemini-3-pro-image-preview",
       contents: contents,
       config: {
         responseModalities: [Modality.TEXT, Modality.IMAGE],
